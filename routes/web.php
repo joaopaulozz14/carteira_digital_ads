@@ -5,6 +5,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\CertificadoController;
+use App\Http\Controllers\CursoController;
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\AtividadeController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -30,8 +33,24 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('certificados', CertificadoController::class);
-    Route::patch('/certificados/{certificado}/aprovar',[CertificadoController::class, 'aprovar'])->name('certificados.aprovar');
-    Route::patch('/certificados/{certificado}/rejeitar',[CertificadoController::class, 'rejeitar'])->name('certificados.rejeitar');
+    Route::patch('/certificados/{certificado}/aprovar', [CertificadoController::class, 'aprovar'])->name('certificados.aprovar');
+    Route::patch('/certificados/{certificado}/rejeitar', [CertificadoController::class, 'rejeitar'])->name('certificados.rejeitar');
+
+    Route::resource('cursos', CursoController::class)->except('show');
+
+    Route::resource('cursos.categorias', CategoriaController::class)
+        ->shallow()
+        ->except('show');
+
+    Route::resource('categorias.atividades', AtividadeController::class)
+        ->shallow()
+        ->except('show');
+
+    Route::patch('/categorias/{categoria}/toggle-ativo', [CategoriaController::class, 'toggleAtivo'])
+        ->name('categorias.toggle-ativo');
+
+    Route::patch('/atividades/{atividade}/toggle-ativo', [AtividadeController::class, 'toggleAtivo'])
+        ->name('atividades.toggle-ativo');
 });
 
 require __DIR__ . '/auth.php';
