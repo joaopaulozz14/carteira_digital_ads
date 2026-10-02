@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/AtividadeController.php
 
 namespace App\Http\Controllers;
 
@@ -7,38 +6,31 @@ use App\Models\Atividade;
 use App\Models\Categoria;
 use App\Http\Requests\StoreAtividadeRequest;
 use App\Http\Requests\UpdateAtividadeRequest;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class AtividadeController extends Controller
 {
-    public function index()
+    public function index(Categoria $categoria)
     {
-        $this->authorize('viewAny', Atividade::class);
+        $this->authorize('view', $categoria);
 
-        $atividades = Atividade::whereHas('categoria.curso', fn ($q) => $q->where('instituicao_id', Auth::user()->instituicao_id))
-            ->with('categoria.curso')
-            ->get();
-
-        return Inertia::render('Atividades/Index', compact('atividades'));
+        return Inertia::render('Atividades/Index', [
+            'categoria' => $categoria->load('curso'),
+            'atividades' => $categoria->atividades,
+        ]);
     }
 
-    public function create()
+    public function create(Categoria $categoria)
     {
-        $this->authorize('create', Atividade::class);
+        $this->authorize('view', $categoria);
 
-        $categorias = Categoria::whereHas('curso', fn ($q) => $q->where('instituicao_id', Auth::user()->instituicao_id))
-            ->where('ativo', true)
-            ->with('curso')
-            ->get();
-
-        return Inertia::render('Atividades/Create', compact('categorias'));
+        return Inertia::render('Atividades/Create', compact('categoria'));
     }
 
-    public function store(StoreAtividadeRequest $request)
+    public function store(StoreAtividadeRequest $request, Categoria $categoria)
     {
         Atividade::create([
-            'categoria_id' => $request->categoria_id,
+            'categoria_id' => $categoria->id,
             'nome' => $request->nome,
             'unidade_medida' => $request->unidade_medida,
             'pontos_por_unidade' => $request->pontos_por_unidade,
@@ -47,7 +39,9 @@ class AtividadeController extends Controller
             'ativo' => true,
         ]);
 
-        return redirect()->route('atividades.index')->with('success', 'Atividade criada com sucesso.');
+        return redirect()
+            ->route('categorias.atividades.index', $categoria)
+            ->with('success', 'Atividade criada com sucesso.');
     }
 
     public function edit(Atividade $atividade)
@@ -63,19 +57,22 @@ class AtividadeController extends Controller
     {
         $atividade->update($request->validated());
 
-        return redirect()->route('atividades.index')->with('success', 'Atividade atualizada com sucesso.');
+        return redirect()
+            ->route('categorias.atividades.index', $atividade->categoria_id)
+            ->with('success', 'Atividade atualizada com sucesso.');
     }
 
     public function destroy(Atividade $atividade)
     {
         $this->authorize('delete', $atividade);
+        $categoriaId = $atividade->categoria_id;
 
         if (! $this->tentarExcluir(fn () => $atividade->delete())) {
-            return redirect()->route('atividades.index')
-                ->with('error', 'Não é possível excluir: existem certificados vinculados a esta atividade. Considere desativá-la.');
+            return redirect()->route('categorias.atividades.index', $categoriaId)
+                ->with('error', 'Não é possível excluir: existem certificados vinculados. Considere desativá-la.');
         }
 
-        return redirect()->route('atividades.index')->with('success', 'Atividade removida com sucesso.');
+        return redirect()->route('categorias.atividades.index', $categoriaId)->with('success', 'Atividade removida com sucesso.');
     }
 
     public function toggleAtivo(Atividade $atividade)
