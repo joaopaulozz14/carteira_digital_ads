@@ -16,6 +16,7 @@ return new class extends Migration
 
             $table->string('nome');
             $table->string('sigla', 20);
+            $table->string('dominio_estudante')->nullable()->unique();
 
             $table->timestamps();
         });
