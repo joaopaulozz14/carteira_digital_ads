@@ -9,6 +9,7 @@ use App\Http\Controllers\CursoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\AtividadeController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\OnboardingController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -19,15 +20,19 @@ Route::get('/', function () {
     ]);
 });
 
+Route::middleware('auth')->group(function () {
+    Route::get('/onboarding/curso', [OnboardingController::class, 'create'])->name('onboarding.curso');
+    Route::post('/onboarding/curso', [OnboardingController::class, 'store'])->name('onboarding.curso.store');
+});
+
 Route::get('/dashboard', function () {
     if (Auth::user()->tipo === 'ADMIN') {
         return Inertia::render('Dashboard/Admin');
     }
-
     return Inertia::render('Dashboard/Aluno');
-})->middleware(['auth'])->name('dashboard');
+})->middleware(['auth', 'curso.definido'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'curso.definido'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
