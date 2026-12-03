@@ -10,7 +10,8 @@ class Instituicao extends Model
 
     protected $fillable = [
         'nome',
-        'sigla'
+        'sigla',
+        'dominio_estudante',
     ];
 
     public function cursos()
