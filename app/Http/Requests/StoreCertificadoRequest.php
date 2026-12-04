@@ -4,12 +4,13 @@ namespace App\Http\Requests;
 
 use App\Rules\AtividadeValidaParaCurso;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Certificado;
 
 class StoreCertificadoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Permite que qualquer usuário autenticado envie certificados. A autorização real deve ser tratada no controlador.
+        return $this->user()->can('create', Certificado::class); // Permite que qualquer usuário autenticado envie certificados. A autorização real deve ser tratada no controlador.
     }
 
     public function rules(): array

@@ -41,6 +41,8 @@ class CertificadoController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Certificado::class);
+
         $atividades = Atividade::whereHas('categoria', function ($query) {
             $query->where('curso_id', Auth::user()->curso_id);
         })
@@ -99,11 +101,15 @@ class CertificadoController extends Controller
     {
         $this->authorize('view', $certificado);
 
-        if ($certificado->status !== 'PENDENTE' && Auth::user()->tipo !== 'ADMIN') {
+        /** @var \App\Models\User $user */ // Indica para o Intelephense que a variável $user é do tipo \App\Models\User
+        $user = Auth::user();
+
+        if (! $user->can('update', $certificado)) {
             return redirect()
                 ->route('certificados.show', $certificado)
-                ->with('error', 'Este certificado já foi analisado e não pode mais ser editado.');
+                ->with('error', 'Este certificado não pode ser editado.');
         }
+
 
         // curso do DONO do certificado, não de quem está editando (importa quando é o admin)
         $atividades = Atividade::whereHas('categoria', function ($query) use ($certificado) {
