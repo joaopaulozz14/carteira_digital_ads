@@ -25,6 +25,8 @@ class Certificado extends Model
         'data_ingresso' => 'date',
         'data_conclusao' => 'date',
         'data_envio' => 'datetime',
+        'horas_declaradas' => 'decimal:2',
+        'horas_validadas' => 'decimal:2',
     ];
 
     public function user()

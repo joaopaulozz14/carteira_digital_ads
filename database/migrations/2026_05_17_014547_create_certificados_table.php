@@ -25,8 +25,8 @@ return new class extends Migration
             $table->date('data_conclusao');
             $table->string('periodo', 10); // formato: "AAAA.N" — conta o período de conclusão
 
-            $table->integer('horas_declaradas');
-            $table->integer('horas_validadas')->nullable();
+            $table->decimal('horas_declaradas', 6, 2);
+            $table->decimal('horas_validadas', 6, 2)->nullable();
 
             $table->enum('status', [
                 'PENDENTE',
