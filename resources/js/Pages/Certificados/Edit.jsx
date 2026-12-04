@@ -144,7 +144,8 @@ export default function Edit({ certificado, atividades }) {
                                 id="horas_declaradas"
                                 type="number"
                                 name="horas_declaradas"
-                                min="1"
+                                min="0.05"
+                                step="0.05"
                                 value={data.horas_declaradas}
                                 className="mt-1 block w-full"
                                 onChange={(e) => setData('horas_declaradas', e.target.value)}

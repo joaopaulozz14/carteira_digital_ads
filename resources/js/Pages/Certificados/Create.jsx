@@ -298,6 +298,8 @@ export default function Create({ atividades }) {
                                                 value={data.horas_declaradas}
                                                 onChange={(e) => setData('horas_declaradas', e.target.value)}
                                                 placeholder="Ex: 20"
+                                                step="0.05"
+                                                min="0.05"
                                                 className="w-full min-h-touch px-4 py-3 bg-bg-input border border-transparent rounded-input text-base text-text-heading placeholder:text-text-secondary focus:border-action-blue focus:outline-none"
                                             />
                                             {errors.horas_declaradas && (
