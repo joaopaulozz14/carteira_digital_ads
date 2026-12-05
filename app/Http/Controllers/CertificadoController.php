@@ -11,6 +11,8 @@ use App\Http\Requests\StoreCertificadoRequest;
 use App\Http\Requests\UpdateCertificadoRequest;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Atividade;
+use App\Http\Requests\AprovarCertificadoRequest;
+use App\Http\Requests\RejeitarCertificadoRequest;
 
 
 class CertificadoController extends Controller
@@ -169,22 +171,24 @@ class CertificadoController extends Controller
     }
 
 
-    public function aprovar(Certificado $certificado)
+    public function aprovar(AprovarCertificadoRequest $request, Certificado $certificado)
     {
-        $this->authorize('aprovar', $certificado);
-
-        $certificado->status = 'APROVADO';
-        $certificado->save();
+        $certificado->update([
+            'status' => 'APROVADO',
+            'horas_validadas' => $request->horas_validadas,
+            'justificativa' => null,
+        ]);
 
         return back()->with('success', 'Certificado aprovado.');
     }
 
-    public function rejeitar(Certificado $certificado)
+    public function rejeitar(RejeitarCertificadoRequest $request, Certificado $certificado)
     {
-        $this->authorize('rejeitar', $certificado);
-
-        $certificado->status = 'REJEITADO';
-        $certificado->save();
+        $certificado->update([
+            'status' => 'REJEITADO',
+            'horas_validadas' => null,
+            'justificativa' => $request->justificativa,
+        ]);
 
         return back()->with('success', 'Certificado rejeitado.');
     }
