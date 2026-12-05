@@ -1,6 +1,6 @@
 import React from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, usePage, router } from '@inertiajs/react';
+import { Head, Link, usePage, router, useForm } from '@inertiajs/react';
 
 const statusStyles = {
     PENDENTE: 'bg-status-amber-badge text-status-amber-text',
@@ -13,6 +13,8 @@ export default function Show({ certificado }) {
     const isAdmin = auth.user.tipo === 'ADMIN';
     const isDono = certificado.user_id === auth.user.id;
     const podeEditar = isDono && certificado.status === 'PENDENTE';
+    const aprovar = useForm({ horas_validadas: certificado.horas_declaradas });
+    const rejeitar = useForm({ justificativa: '' });
 
     const handleExcluir = () => {
         if (confirm(`Tem certeza que deseja excluir o certificado "${certificado.titulo}"?`)) {
@@ -131,6 +133,44 @@ export default function Show({ certificado }) {
                             </a>
                         </div>
 
+                        {isAdmin && certificado.status === 'PENDENTE' && (
+                            <div className="mt-6 border-t border-[#EEF1F5] pt-6 grid gap-6 sm:grid-cols-2">
+                                <form onSubmit={(e) => { e.preventDefault(); aprovar.patch(route('certificados.aprovar', certificado.id)); }}>
+                                    <label className="block text-sm font-medium text-text-heading mb-2">Pontuação conferida</label>
+                                    <input
+                                        type="number" step="0.5" min="0.5"
+                                        value={aprovar.data.horas_validadas}
+                                        onChange={(e) => aprovar.setData('horas_validadas', e.target.value)}
+                                        className="w-full min-h-touch px-4 py-3 bg-bg-input rounded-input text-base"
+                                    />
+                                    {aprovar.errors.horas_validadas && (
+                                        <p className="text-status-red-text text-sm mt-1.5">{aprovar.errors.horas_validadas}</p>
+                                    )}
+                                    <button type="submit" disabled={aprovar.processing}
+                                        className="mt-3 text-status-green-text font-semibold hover:underline">
+                                        Aprovar
+                                    </button>
+                                </form>
+
+                                <form onSubmit={(e) => { e.preventDefault(); rejeitar.patch(route('certificados.rejeitar', certificado.id)); }}>
+                                    <label className="block text-sm font-medium text-text-heading mb-2">Motivo da rejeição</label>
+                                    <textarea
+                                        rows={3}
+                                        value={rejeitar.data.justificativa}
+                                        onChange={(e) => rejeitar.setData('justificativa', e.target.value)}
+                                        className="w-full px-4 py-3 bg-bg-input rounded-input text-base"
+                                    />
+                                    {rejeitar.errors.justificativa && (
+                                        <p className="text-status-red-text text-sm mt-1.5">{rejeitar.errors.justificativa}</p>
+                                    )}
+                                    <button type="submit" disabled={rejeitar.processing}
+                                        className="mt-3 text-status-red-text font-semibold hover:underline">
+                                        Rejeitar
+                                    </button>
+                                </form>
+                            </div>
+                        )}
+
                         {/* Ações */}
                         <div className="mt-6 border-t border-[#EEF1F5] pt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link
@@ -157,22 +197,7 @@ export default function Show({ certificado }) {
                                 </>
                             )}
 
-                            {isAdmin && certificado.status === 'PENDENTE' && (
-                                <>
-                                    <button
-                                        onClick={() => router.patch(route('certificados.aprovar', certificado.id))}
-                                        className="text-base text-status-green-text hover:underline"
-                                    >
-                                        Aprovar
-                                    </button>
-                                    <button
-                                        onClick={() => router.patch(route('certificados.rejeitar', certificado.id))}
-                                        className="text-base text-status-red-text hover:underline"
-                                    >
-                                        Rejeitar
-                                    </button>
-                                </>
-                            )}
+
                         </div>
                     </div>
                 </div>
