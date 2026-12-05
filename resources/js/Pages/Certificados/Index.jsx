@@ -179,31 +179,6 @@ export default function Index({ certificados }) {
                                                             Ver
                                                         </Link>
 
-                                                        {isAdmin && certificado.status === 'PENDENTE' && (
-                                                            <>
-                                                                <button
-                                                                    onClick={() => router.patch(route('certificados.aprovar', certificado.id))}
-                                                                    className="inline-flex items-center gap-1 text-status-green-text hover:underline"
-                                                                    title="Aprovar certificado"
-                                                                >
-                                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                                        <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                                                    </svg>
-                                                                    Aprovar
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => router.patch(route('certificados.rejeitar', certificado.id))}
-                                                                    className="inline-flex items-center gap-1 text-status-red-text hover:underline"
-                                                                    title="Rejeitar certificado"
-                                                                >
-                                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                                                                    </svg>
-                                                                    Rejeitar
-                                                                </button>
-                                                            </>
-                                                        )}
-
                                                         {podeEditar && (
                                                             <>
                                                                 <Link
