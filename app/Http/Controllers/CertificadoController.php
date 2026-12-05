@@ -71,7 +71,7 @@ class CertificadoController extends Controller
             'data_ingresso' => $request->data_ingresso,
             'data_conclusao' => $request->data_conclusao,
             'periodo' => $request->periodo,
-            'horas_declaradas' => 'required|numeric|min:0.01|max:9999',
+            'horas_declaradas' => $request->horas_declaradas,
             'status' => 'PENDENTE',
             'data_envio' => now(),
             'horas_validadas' => null,

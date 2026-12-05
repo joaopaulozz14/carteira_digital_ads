@@ -17,7 +17,7 @@ class Atividade extends Model
     ];
 
     protected $casts = [
-        'pontos_por_unidade' => 'decimal:2',
+        'pontos_por_unidade' => 'float',
         'ativo' => 'boolean',
     ];
 
