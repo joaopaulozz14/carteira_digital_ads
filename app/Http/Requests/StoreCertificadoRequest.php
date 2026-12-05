@@ -25,7 +25,7 @@ class StoreCertificadoRequest extends FormRequest
             'data_ingresso' => 'required|date|before_or_equal:today',
             'data_conclusao' => 'required|date|after_or_equal:data_ingresso|before_or_equal:today',
             'periodo' => ['required', 'string', 'regex:/^\d{4}\.[1-2]$/'], // Formato esperado: "AAAA.N" (ex: 2026.2)
-            'horas_declaradas' => 'required|integer|min:1',
+            'horas_declaradas' => 'required|numeric|min:0.01|max:9999',
             'arquivo_path' => 'required|file|mimes:pdf|max:2048',
         ];
     }
