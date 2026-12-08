@@ -21,7 +21,7 @@ class ProgressoService
         $categorias = Categoria::where('curso_id', $user->curso_id)
             ->orderBy('id')
             ->get()
-            ->map(function (Categoria $categoria) use ($aprovados) {
+            ->map(function ($categoria) use ($aprovados) { // Categoria can be omitted because of type hinting
                 $doGrupo = $aprovados->filter(
                     fn ($c) => $c->atividade->categoria_id === $categoria->id
                 );
