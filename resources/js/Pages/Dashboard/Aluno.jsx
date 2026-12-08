@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -11,45 +11,19 @@ const statusStyles = {
     REJEITADO: { icon: 'bg-status-red text-white' },
 };
 
-export default function Aluno() {
+// 7.5 -> "7,5"
+const fmt = (n) => Number(n ?? 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
-    const certificados = useMemo(() => {
-        // Simulação de dados de certificados
-        return [
-            { id: 1, categoria: { nome: 'Curso A' }, horas_validadas: 10, status: 'APROVADO' },
-            { id: 2, categoria: { nome: 'Curso B' }, horas_validadas: 5, status: 'PENDENTE' },
-            { id: 3, categoria: { nome: 'Curso A' }, horas_validadas: 8, status: 'APROVADO' },
-            { id: 4, categoria: { nome: 'Curso C' }, horas_validadas: 12, status: 'REJEITADO' },
-            { id: 5, categoria: null, horas_validadas: 7, status: 'APROVADO' },
-        ];
-    }, []);
-    const dadosGrafico = useMemo(() => {
-        const agrupado = {};
-
-        certificados
-            .filter((c) => c.status === 'APROVADO')
-            .forEach((c) => {
-                const nome = c.categoria?.nome || 'Sem categoria';
-                const horas = Number(c.horas_validadas || c.horas_declaradas || 0);
-                agrupado[nome] = (agrupado[nome] || 0) + horas;
-            });
-
-        return Object.entries(agrupado).map(([nome, horas]) => ({
-            name: nome,
-            value: horas,
-        }));
-    }, [certificados]);
-
-    const totalHorasValidadas = dadosGrafico.reduce((acc, item) => acc + item.value, 0);
-
-    const totalPendente = certificados.filter((c) => c.status === 'PENDENTE').length;
-    const totalAprovado = certificados.filter((c) => c.status === 'APROVADO').length;
-    const totalRejeitado = certificados.filter((c) => c.status === 'REJEITADO').length;
+export default function Aluno({ progresso }) {
+    // A cor vem do índice da categoria, para a fatia e a legenda lateral coincidirem
+    const dadosGrafico = progresso.categorias
+        .map((c, i) => ({ name: c.nome, value: c.contabilizado, cor: CORES[i % CORES.length] }))
+        .filter((d) => d.value > 0);
 
     const resumo = [
-        { label: 'Pendentes', valor: totalPendente, key: 'PENDENTE' },
-        { label: 'Aprovados', valor: totalAprovado, key: 'APROVADO' },
-        { label: 'Rejeitados', valor: totalRejeitado, key: 'REJEITADO' },
+        { label: 'Pendentes', valor: progresso.contagens.PENDENTE, key: 'PENDENTE' },
+        { label: 'Aprovados', valor: progresso.contagens.APROVADO, key: 'APROVADO' },
+        { label: 'Rejeitados', valor: progresso.contagens.REJEITADO, key: 'REJEITADO' },
     ];
 
     return (
@@ -64,7 +38,7 @@ export default function Aluno() {
                             Minha Carteira Digital
                         </h1>
                         <p className="mt-4 text-[#C9D3E0] text-base leading-relaxed max-w-[58ch]">
-                            Acompanhe suas horas validadas por categoria e o status dos seus certificados.
+                            Acompanhe seus pontos contabilizados por categoria e o status dos seus certificados.
                         </p>
                         <div className="mt-6">
                             <Link
@@ -102,10 +76,10 @@ export default function Aluno() {
                         {/* Gráfico de rosca */}
                         <div className="bg-white rounded-card shadow-card p-6 md:p-8">
                             <h2 className="font-display font-semibold text-xl text-text-heading mb-1">
-                                Horas validadas por categoria
+                                Pontos contabilizados por categoria
                             </h2>
                             <p className="text-sm text-text-secondary mb-6">
-                                Considera apenas certificados com status aprovado
+                                Considera apenas certificados aprovados, respeitando os tetos de cada categoria
                             </p>
 
                             {dadosGrafico.length === 0 ? (
@@ -134,12 +108,12 @@ export default function Aluno() {
                                                 outerRadius={110}
                                                 paddingAngle={3}
                                             >
-                                                {dadosGrafico.map((_, index) => (
-                                                    <Cell key={index} fill={CORES[index % CORES.length]} />
+                                                {dadosGrafico.map((item) => (
+                                                    <Cell key={item.name} fill={item.cor} />
                                                 ))}
                                             </Pie>
                                             <Tooltip
-                                                formatter={(value) => [`${value}h`, 'Horas validadas']}
+                                                formatter={(value) => [`${fmt(value)} pontos`, 'Contabilizado']}
                                                 contentStyle={{
                                                     borderRadius: '8px',
                                                     border: '1px solid #EEF1F5',
@@ -164,7 +138,7 @@ export default function Aluno() {
                                 Resumo geral
                             </h2>
 
-                            <div className="flex items-center gap-4 mb-6">
+                            <div className="flex items-center gap-4 mb-4">
                                 <span className="w-12 h-12 rounded-icon bg-action-blue flex items-center justify-center shrink-0">
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                         <circle cx="12" cy="12" r="9" stroke="#fff" strokeWidth="1.8" />
@@ -173,26 +147,64 @@ export default function Aluno() {
                                 </span>
                                 <div>
                                     <p className="text-2xl font-display font-semibold text-text-heading">
-                                        {totalHorasValidadas}h
+                                        {fmt(progresso.total)}
                                     </p>
-                                    <p className="text-sm text-text-secondary">Total de horas validadas</p>
+                                    <p className="text-sm text-text-secondary">Pontos contabilizados</p>
                                 </div>
                             </div>
 
-                            <div className="space-y-3">
-                                {dadosGrafico.map((item, index) => (
+                            {/* Meta do curso */}
+                            {progresso.meta && (
+                                <div className="mb-6">
                                     <div
-                                        key={item.name}
-                                        className="flex items-center justify-between text-sm py-2 border-b border-[#EEF1F5] last:border-0"
+                                        className="h-2 rounded-pill bg-bg-input overflow-hidden"
+                                        role="progressbar"
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={progresso.percentual}
+                                        aria-label="Progresso em relação à meta do curso"
+                                    >
+                                        <div
+                                            className="h-full bg-action-blue"
+                                            style={{ width: `${progresso.percentual}%` }}
+                                        />
+                                    </div>
+                                    <p className="text-sm text-text-secondary mt-1.5">
+                                        {fmt(progresso.total)} de {fmt(progresso.meta)} pontos ({progresso.percentual}%)
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="space-y-3">
+                                {progresso.categorias.length === 0 && (
+                                    <p className="text-sm text-text-secondary">
+                                        Nenhuma categoria cadastrada para o seu curso.
+                                    </p>
+                                )}
+
+                                {progresso.categorias.map((c, index) => (
+                                    <div
+                                        key={c.id}
+                                        className="flex items-center justify-between gap-3 text-sm py-2 border-b border-[#EEF1F5] last:border-0"
                                     >
                                         <span className="flex items-center gap-2 text-text-heading font-medium">
                                             <span
                                                 className="w-2.5 h-2.5 rounded-full shrink-0"
                                                 style={{ backgroundColor: CORES[index % CORES.length] }}
                                             />
-                                            {item.name}
+                                            {c.nome}
                                         </span>
-                                        <span className="font-semibold text-text-heading">{item.value}h</span>
+                                        <span className="text-right shrink-0">
+                                            <span className="font-semibold text-text-heading">
+                                                {fmt(c.contabilizado)}
+                                                {c.teto_curso ? ` / ${fmt(c.teto_curso)}` : ''}
+                                            </span>
+                                            {c.bruto > c.contabilizado && (
+                                                <span className="block text-xs text-text-secondary">
+                                                    teto aplicado ({fmt(c.bruto)} enviados)
+                                                </span>
+                                            )}
+                                        </span>
                                     </div>
                                 ))}
                             </div>
