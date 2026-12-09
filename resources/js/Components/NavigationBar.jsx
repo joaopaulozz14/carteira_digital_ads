@@ -56,6 +56,21 @@ export default function NavigationBar({ user }) {
                                 {isAdmin ? 'Gerenciar Certificados' : 'Certificados'}
                             </Link>
                         )}
+
+                        {/* Links para cursos acessivel para ADMINS*/}
+                        {isAdmin && (
+                            <Link
+                                href={route('cursos.index')}
+                                className={`text-sm font-medium py-2 border-b-2 transition-colors ${
+                                    route().current('cursos.index')
+                                        ? 'text-white border-action-blue'
+                                        : 'text-[#C9D3E0] border-transparent hover:text-white hover:border-action-blue'
+                                }`}
+                            >
+                                Cursos
+                            </Link>
+                        )}
+
                     </nav>
 
                     {/* CTA + dropdown do usuário (desktop) */}
